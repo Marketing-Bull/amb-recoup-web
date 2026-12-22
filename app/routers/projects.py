@@ -17,7 +17,7 @@ async def list_projects(request: Request, user: UserContext = Depends(require_or
     projects = resp.data or []
     clients_resp = supabase.table("clients").select("id,name").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     clients = clients_resp.data or []
-    return templates.TemplateResponse("projects/list.html", {
+    return templates.TemplateResponse(request, "projects/list.html", {
         "request": request, "user": user, "projects": projects, "clients": clients
     })
 
@@ -27,7 +27,7 @@ async def new_project_form(request: Request, user: UserContext = Depends(require
     supabase = get_supabase_admin()
     clients_resp = supabase.table("clients").select("id,name").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     clients = clients_resp.data or []
-    return templates.TemplateResponse("projects/form.html", {
+    return templates.TemplateResponse(request, "projects/form.html", {
         "request": request, "user": user, "project": None, "clients": clients, "error": ""
     })
 
@@ -69,7 +69,7 @@ async def edit_project_form(request: Request, project_id: str, user: UserContext
         return RedirectResponse(url="/projects", status_code=302)
     clients_resp = supabase.table("clients").select("id,name").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     clients = clients_resp.data or []
-    return templates.TemplateResponse("projects/form.html", {
+    return templates.TemplateResponse(request, "projects/form.html", {
         "request": request, "user": user, "project": project, "clients": clients, "error": ""
     })
 

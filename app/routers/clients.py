@@ -16,14 +16,14 @@ async def list_clients(request: Request, user: UserContext = Depends(require_org
     supabase = get_supabase_admin()
     resp = supabase.table("clients").select("*").eq("organization_id", user.organization_id).order("name").execute()
     clients = resp.data or []
-    return templates.TemplateResponse("clients/list.html", {
+    return templates.TemplateResponse(request, "clients/list.html", {
         "request": request, "user": user, "clients": clients
     })
 
 
 @router.get("/new", response_class=HTMLResponse)
 async def new_client_form(request: Request, user: UserContext = Depends(require_org_member)):
-    return templates.TemplateResponse("clients/form.html", {
+    return templates.TemplateResponse(request, "clients/form.html", {
         "request": request, "user": user, "client": None, "error": ""
     })
 
@@ -65,7 +65,7 @@ async def edit_client_form(request: Request, client_id: str, user: UserContext =
     client = resp.data
     if not client:
         return RedirectResponse(url="/clients", status_code=302)
-    return templates.TemplateResponse("clients/form.html", {
+    return templates.TemplateResponse(request, "clients/form.html", {
         "request": request, "user": user, "client": client, "error": ""
     })
 

@@ -133,7 +133,7 @@ async def dashboard(
 
     has_data = bool(time_entries or mileage_entries or expenses or clients)
 
-    return templates.TemplateResponse("dashboard/index.html", {
+    return templates.TemplateResponse(request, "dashboard/index.html", {
         "request": request,
         "user": user,
         "preset": preset,
