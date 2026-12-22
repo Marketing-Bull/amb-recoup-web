@@ -18,7 +18,7 @@ async def settings_page(request: Request, user: UserContext = Depends(require_or
     settings_resp = supabase.table("organization_settings").select("*").eq("organization_id", user.organization_id).single().execute()
     settings = settings_resp.data or {"mileage_rate": 0.67}
 
-    return templates.TemplateResponse("settings/index.html", {
+    return templates.TemplateResponse(request, "settings/index.html", {
         "request": request, "user": user, "org": org, "settings": settings
     })
 

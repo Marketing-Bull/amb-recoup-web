@@ -23,7 +23,7 @@ async def list_mileage(request: Request, user: UserContext = Depends(require_org
     supabase = get_supabase_admin()
     resp = supabase.table("mileage_entries").select("*,clients(name),projects(name)").eq("organization_id", user.organization_id).order("date", desc=True).execute()
     entries = resp.data or []
-    return templates.TemplateResponse("mileage/list.html", {
+    return templates.TemplateResponse(request, "mileage/list.html", {
         "request": request, "user": user, "entries": entries
     })
 
@@ -51,7 +51,7 @@ async def new_mileage_form(request: Request, user: UserContext = Depends(require
     clients_resp = supabase.table("clients").select("id,name").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     projects_resp = supabase.table("projects").select("id,name,client_id").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     trips_resp = supabase.table("mileage_entries").select("*").eq("organization_id", user.organization_id).order("created_at", desc=True).limit(50).execute()
-    return templates.TemplateResponse("mileage/form.html", {
+    return templates.TemplateResponse(request, "mileage/form.html", {
         "request": request, "user": user, "entry": None,
         "clients": clients_resp.data or [], "projects": projects_resp.data or [],
         "recent_trips": recent_trips(trips_resp.data or []),
@@ -103,7 +103,7 @@ async def edit_mileage_form(request: Request, entry_id: str, user: UserContext =
         return RedirectResponse(url="/mileage", status_code=302)
     clients_resp = supabase.table("clients").select("id,name").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     projects_resp = supabase.table("projects").select("id,name,client_id").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
-    return templates.TemplateResponse("mileage/form.html", {
+    return templates.TemplateResponse(request, "mileage/form.html", {
         "request": request, "user": user, "entry": entry,
         "clients": clients_resp.data or [], "projects": projects_resp.data or [],
         "mileage_rate": get_mileage_rate(user.organization_id)

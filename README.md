@@ -19,7 +19,7 @@ A SaaS web application for freelancers and small agencies to track time, mileage
 
 | Layer | Tech |
 |-------|------|
-| Backend | Python 3.12, FastAPI, Uvicorn |
+| Backend | Python 3.14, FastAPI, Uvicorn |
 | Templates | Jinja2 + HTMX (minimal JS) |
 | Database | Supabase (PostgreSQL) |
 | Auth | Supabase Auth (JWT via cookie) |

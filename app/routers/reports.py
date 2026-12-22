@@ -29,7 +29,7 @@ def csv_response(filename: str, header: list, rows: list):
 
 @router.get("/", response_class=HTMLResponse)
 async def reports_page(request: Request, user: UserContext = Depends(require_org_member)):
-    return templates.TemplateResponse("reports/index.html", {
+    return templates.TemplateResponse(request, "reports/index.html", {
         "request": request, "user": user
     })
 

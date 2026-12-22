@@ -15,7 +15,7 @@ async def list_expenses(request: Request, user: UserContext = Depends(require_or
     supabase = get_supabase_admin()
     resp = supabase.table("expenses").select("*,clients(name),projects(name)").eq("organization_id", user.organization_id).order("date", desc=True).execute()
     entries = resp.data or []
-    return templates.TemplateResponse("expenses/list.html", {
+    return templates.TemplateResponse(request, "expenses/list.html", {
         "request": request, "user": user, "entries": entries, "categories": [c.value for c in ExpenseCategory]
     })
 
@@ -45,7 +45,7 @@ async def new_expense_form(request: Request, user: UserContext = Depends(require
     clients_resp = supabase.table("clients").select("id,name").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     projects_resp = supabase.table("projects").select("id,name,client_id").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     recent_category = most_recent_category(user.organization_id)
-    return templates.TemplateResponse("expenses/form.html", {
+    return templates.TemplateResponse(request, "expenses/form.html", {
         "request": request, "user": user, "entry": None,
         "clients": clients_resp.data or [], "projects": projects_resp.data or [],
         "categories": [c.value for c in ExpenseCategory],
@@ -100,7 +100,7 @@ async def edit_expense_form(request: Request, entry_id: str, user: UserContext =
         return RedirectResponse(url="/expenses", status_code=302)
     clients_resp = supabase.table("clients").select("id,name").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
     projects_resp = supabase.table("projects").select("id,name,client_id").eq("organization_id", user.organization_id).eq("is_archived", False).execute()
-    return templates.TemplateResponse("expenses/form.html", {
+    return templates.TemplateResponse(request, "expenses/form.html", {
         "request": request, "user": user, "entry": entry,
         "clients": clients_resp.data or [], "projects": projects_resp.data or [],
         "categories": [c.value for c in ExpenseCategory]

@@ -18,7 +18,7 @@ async def admin_dashboard(request: Request, user: UserContext = Depends(require_
     members = members_resp.data or []
     users_resp = supabase.table("profiles").select("*").execute()
     users = users_resp.data or []
-    return templates.TemplateResponse("admin/dashboard.html", {
+    return templates.TemplateResponse(request, "admin/dashboard.html", {
         "request": request, "user": user,
         "org_count": len(orgs),
         "member_count": len(members),
@@ -32,7 +32,7 @@ async def list_organizations(request: Request, user: UserContext = Depends(requi
     supabase = get_supabase_admin()
     resp = supabase.table("organizations").select("*, profiles!owner_id(email)").order("created_at", desc=True).execute()
     orgs = resp.data or []
-    return templates.TemplateResponse("admin/organizations.html", {
+    return templates.TemplateResponse(request, "admin/organizations.html", {
         "request": request, "user": user, "orgs": orgs
     })
 
@@ -110,7 +110,7 @@ async def org_detail(request: Request, org_id: str, user: UserContext = Depends(
     expense_resp = supabase.table("expenses").select("count").eq("organization_id", org_id).execute()
     mileage_resp = supabase.table("mileage_entries").select("count").eq("organization_id", org_id).execute()
 
-    return templates.TemplateResponse("admin/org_detail.html", {
+    return templates.TemplateResponse(request, "admin/org_detail.html", {
         "request": request, "user": user, "org": org, "members": members,
         "client_count": clients_resp.data[0]["count"] if clients_resp.data else 0,
         "project_count": projects_resp.data[0]["count"] if projects_resp.data else 0,

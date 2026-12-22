@@ -11,7 +11,7 @@ templates = Jinja2Templates(directory="templates")
 @router.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request, error: str = "", message: str = ""):
     return templates.TemplateResponse(
-        "auth/login.html",
+        request, "auth/login.html",
         {"request": request, "error": error, "message": message}
     )
 
@@ -27,7 +27,7 @@ async def login_password(request: Request, email: str = Form(...), password: str
             return resp
     except Exception as e:
         return templates.TemplateResponse(
-            "auth/login.html",
+            request, "auth/login.html",
             {"request": request, "error": str(e), "message": ""}
         )
     return RedirectResponse(url="/auth/login?error=Invalid credentials", status_code=302)
@@ -43,12 +43,12 @@ async def login_magic_link(request: Request, email: str = Form(...)):
             "options": {"email_redirect_to": f"{settings.supabase_url}/auth/callback"}
         })
         return templates.TemplateResponse(
-            "auth/login.html",
+            request, "auth/login.html",
             {"request": request, "error": "", "message": "Magic link sent! Check your email."}
         )
     except Exception as e:
         return templates.TemplateResponse(
-            "auth/login.html",
+            request, "auth/login.html",
             {"request": request, "error": str(e), "message": ""}
         )
 
@@ -56,7 +56,7 @@ async def login_magic_link(request: Request, email: str = Form(...)):
 @router.get("/signup", response_class=HTMLResponse)
 async def signup_page(request: Request, error: str = ""):
     return templates.TemplateResponse(
-        "auth/signup.html",
+        request, "auth/signup.html",
         {"request": request, "error": error}
     )
 
